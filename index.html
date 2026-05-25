@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚾ プロ野球クイズ道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Noto+Sans+JP:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://pecpec37-gift.github.io/portal/stamp.js"></script>
+<style>
+:root{--bg:#07100a;--bg2:#0c190e;--surface:#122016;--surface2:#1a2f1e;--border:rgba(34,197,94,0.18);--green:#16a34a;--green2:#22c55e;--green3:#86efac;--amber:#d97706;--amber2:#f59e0b;--amber3:#fde68a;--red:#dc2626;--text:#ecfdf5;--text2:rgba(236,253,245,0.7);--text3:rgba(236,253,245,0.38);--radius:6px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 15%,rgba(22,163,74,0.1) 0%,transparent 50%),radial-gradient(ellipse at 85% 85%,rgba(217,119,6,0.07) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.screen{display:none;position:relative;z-index:1;}.screen.active{display:block;}
+#screen-top{min-height:100vh;}
+.top-hero{background:linear-gradient(160deg,#0c2010 0%,#07100a 55%,#040a06 100%);padding:52px 24px 44px;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.top-hero::before{content:'⚾';position:absolute;right:-10px;bottom:-20px;font-size:200px;opacity:0.04;pointer-events:none;}
+.top-hero::after{content:'🏆';position:absolute;left:10px;top:10px;font-size:100px;opacity:0.035;pointer-events:none;}
+.top-eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.22em;color:var(--green2);text-transform:uppercase;margin-bottom:12px;}
+.top-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:clamp(34px,7vw,62px);line-height:1.1;color:var(--text);margin-bottom:8px;}
+.top-title span{color:var(--amber3);}
+.top-sub{font-size:13px;color:var(--text2);letter-spacing:0.06em;margin-bottom:28px;}
+.top-rule{display:inline-block;background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.22);border-radius:6px;padding:14px 20px;text-align:left;font-size:12px;line-height:2;color:var(--text2);}
+.top-rule strong{color:var(--green3);}
+.genres-wrap{max-width:920px;margin:0 auto;padding:32px 20px 20px;}
+.genres-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.genres-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.genres-hint{font-size:12px;color:var(--amber3);background:rgba(217,119,6,0.08);border:1px solid rgba(217,119,6,0.2);border-radius:4px;padding:8px 14px;margin-bottom:20px;text-align:center;letter-spacing:0.04em;}
+.genres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:24px;}
+.genre-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 18px;cursor:pointer;transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;position:relative;overflow:hidden;}
+.genre-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(22,163,74,0.07),transparent);opacity:0;transition:opacity 0.15s;}
+.genre-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.5);border-color:rgba(34,197,94,0.5);}
+.genre-card:hover::before{opacity:1;}
+.genre-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:6px 6px 0 0;}
+.genre-icon{font-size:30px;line-height:1;margin-bottom:8px;display:block;}
+.genre-name{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;margin-bottom:4px;color:var(--text);}
+.genre-desc{font-size:11px;color:var(--text3);margin-bottom:4px;line-height:1.6;}
+.genre-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
+.genre-start{position:absolute;top:14px;right:14px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--green2);opacity:0;transition:opacity 0.15s;}
+.genre-card:hover .genre-start{opacity:1;}
+.ranking-btn-wrap{text-align:center;padding:8px 0 36px;}
+.ranking-btn{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:0.12em;padding:10px 24px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:3px;cursor:pointer;transition:all 0.15s;}
+.ranking-btn:hover{border-color:var(--amber3);color:var(--amber3);}
+#screen-intro{min-height:100vh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;}
+#screen-intro.active{display:flex;}
+.intro-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:32px 28px;width:100%;max-width:420px;text-align:center;}
+.intro-icon{font-size:52px;margin-bottom:10px;display:block;}
+.intro-name{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:24px;margin-bottom:4px;color:var(--amber3);}
+.intro-desc{font-size:12px;color:var(--text3);margin-bottom:20px;line-height:1.7;}
+.intro-rule{font-size:12px;line-height:1.9;color:var(--text2);text-align:left;background:rgba(22,163,74,0.07);border-radius:6px;padding:12px 14px;margin-bottom:20px;}
+.intro-rule strong{color:var(--green3);}
+.name-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:6px;text-align:left;}
+.name-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px 14px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;margin-bottom:16px;outline:none;transition:border-color 0.15s;}
+.name-input:focus{border-color:var(--green2);}
+.name-input::placeholder{color:var(--text3);}
+.start-btn{width:100%;padding:14px;background:var(--green);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:16px;border:none;border-radius:6px;cursor:pointer;transition:background 0.15s,transform 0.1s;letter-spacing:0.04em;}
+.start-btn:hover{background:#15803d;}
+.start-btn:active{transform:scale(0.98);}
+.back-link{margin-top:14px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);cursor:pointer;transition:color 0.15s;background:none;border:none;}
+.back-link:hover{color:var(--text);}
+#screen-quiz{min-height:100vh;}
+.quiz-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:10;}
+.quiz-progress{flex:1;height:3px;background:rgba(22,163,74,0.15);border-radius:2px;overflow:hidden;min-width:60px;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--amber2));border-radius:2px;transition:width 0.3s;}
+.quiz-qnum{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);white-space:nowrap;letter-spacing:0.08em;}
+.quiz-score{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--amber3);white-space:nowrap;}
+.quiz-timer-wrap{display:flex;align-items:center;gap:5px;}
+.quiz-timer{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:22px;color:var(--amber3);min-width:40px;text-align:right;transition:color 0.3s;}
+.quiz-timer.danger{color:#ef4444;animation:pulse 0.5s infinite alternate;}
+@keyframes pulse{from{opacity:1;}to{opacity:0.5;}}
+.quiz-timer-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:0.1em;}
+.quiz-body{max-width:640px;margin:0 auto;padding:28px 20px 40px;}
+.quiz-type-badge{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.16em;padding:3px 10px;border-radius:3px;display:inline-block;margin-bottom:14px;text-transform:uppercase;}
+.quiz-type-badge.type-4{background:rgba(22,163,74,0.15);color:var(--green2);}
+.quiz-type-badge.type-ox{background:rgba(34,197,94,0.12);color:#4ade80;}
+.quiz-q{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:clamp(16px,4vw,20px);line-height:1.65;margin-bottom:22px;color:var(--text);}
+.choices{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;text-align:left;font-family:'Noto Sans JP',sans-serif;font-size:14px;color:var(--text);cursor:pointer;transition:all 0.12s;display:flex;align-items:center;gap:12px;}
+.choice-btn:hover:not(:disabled){background:var(--surface2);border-color:rgba(34,197,94,0.5);transform:translateX(4px);}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.correct{background:rgba(22,163,74,0.15);border-color:var(--green);color:#4ade80;}
+.choice-btn.wrong{background:rgba(220,38,38,0.12);border-color:#dc2626;color:#f87171;}
+.choice-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);min-width:20px;}
+.ox-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ox-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 16px;font-size:38px;cursor:pointer;transition:all 0.12s;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;}
+.ox-btn span{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
+.ox-btn:hover:not(:disabled){transform:scale(1.03);border-color:rgba(34,197,94,0.5);}
+.ox-btn:disabled{cursor:default;}
+.ox-btn.correct{background:rgba(22,163,74,0.15);border-color:var(--green);}
+.ox-btn.wrong{background:rgba(220,38,38,0.12);border-color:#dc2626;}
+.feedback-bar{margin-top:14px;padding:12px 16px;border-radius:6px;font-size:13px;font-weight:700;opacity:0;transition:opacity 0.2s;min-height:44px;}
+.feedback-bar.show{opacity:1;}
+.feedback-bar.ok{background:rgba(22,163,74,0.12);color:#4ade80;border:1px solid rgba(22,163,74,0.3);}
+.feedback-bar.ng{background:rgba(220,38,38,0.1);color:#f87171;border:1px solid rgba(220,38,38,0.25);}
+.next-btn{margin-top:14px;width:100%;padding:12px;background:var(--green);color:#fff;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:15px;border:none;border-radius:6px;cursor:pointer;transition:background 0.15s;display:none;}
+.next-btn.show{display:block;}
+.next-btn:hover{background:#15803d;}
+#screen-result{min-height:100vh;display:none;flex-direction:column;align-items:center;padding:40px 20px 60px;}
+#screen-result.active{display:flex;}
+.result-box{width:100%;max-width:520px;}
+.result-genre{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:8px;text-align:center;}
+.result-score-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px;text-align:center;margin-bottom:20px;}
+.result-medal{font-size:48px;margin-bottom:8px;display:block;}
+.result-score{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:64px;line-height:1;color:var(--amber3);}
+.result-score-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.16em;color:var(--text3);margin-bottom:16px;text-transform:uppercase;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+.result-stat{background:var(--bg2);border-radius:6px;padding:12px 8px;text-align:center;}
+.result-stat-val{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:24px;color:var(--green3);}
+.result-stat-val.green{color:#4ade80;}
+.result-stat-val.gold{color:var(--amber3);}
+.result-stat-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--text3);margin-top:2px;}
+.result-actions{display:flex;gap:10px;margin-bottom:24px;}
+.result-btn{flex:1;padding:12px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;font-size:14px;border-radius:6px;cursor:pointer;transition:all 0.15s;}
+.result-btn-primary{background:var(--green);color:#fff;border:none;}
+.result-btn-primary:hover{background:#15803d;}
+.result-btn-secondary{background:none;color:var(--text2);border:1px solid var(--border);}
+.result-btn-secondary:hover{border-color:var(--green2);color:var(--green2);}
+.wrong-section{width:100%;max-width:520px;}
+.wrong-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.18em;color:var(--text3);text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.wrong-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;}
+.wrong-item-num{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.14em;color:var(--text3);margin-bottom:6px;}
+.wrong-item-q{font-size:14px;line-height:1.6;color:var(--text);margin-bottom:10px;font-weight:700;}
+.wrong-item-ans{display:flex;align-items:flex-start;gap:8px;font-size:13px;}
+.wrong-item-ans-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--green);background:rgba(22,163,74,0.12);padding:2px 7px;border-radius:2px;white-space:nowrap;margin-top:1px;}
+.wrong-item-ans-text{color:#4ade80;line-height:1.5;}
+.portal-back{display:block;text-align:center;margin-top:28px;font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.1em;color:var(--text3);text-decoration:none;padding:10px 20px;border:1px solid var(--border);border-radius:3px;transition:all 0.15s;}
+.portal-back:hover{border-color:var(--green2);color:var(--green2);}
+#screen-ranking{min-height:100vh;padding:40px 20px 60px;}
+.ranking-wrap{max-width:600px;margin:0 auto;}
+.ranking-top{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.ranking-title{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:22px;color:var(--amber3);flex:1;}
+.ranking-back{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);background:none;border:1px solid var(--border);border-radius:3px;padding:6px 14px;cursor:pointer;transition:all 0.15s;}
+.ranking-back:hover{border-color:var(--amber3);color:var(--amber3);}
+.ranking-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px;border-bottom:1px solid var(--border);}
+.ranking-tabs::-webkit-scrollbar{display:none;}
+.ranking-tab{flex-shrink:0;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:0.1em;padding:10px 12px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text3);cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.ranking-tab.active{color:var(--amber3);border-bottom-color:var(--amber3);}
+.ranking-list{display:flex;flex-direction:column;gap:6px;}
+.ranking-empty{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);text-align:center;padding:32px;letter-spacing:0.1em;}
+.ranking-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 16px;}
+.ranking-row.top1{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.06);}
+.ranking-row.top2{border-color:rgba(200,200,200,0.28);}
+.ranking-row.top3{border-color:rgba(180,100,30,0.32);}
+.ranking-pos{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:18px;min-width:28px;color:var(--text3);}
+.ranking-pos.gold{color:#f59e0b;}.ranking-pos.silver{color:#9ca3af;}.ranking-pos.bronze{color:#b45309;}
+.ranking-name{flex:1;font-size:14px;font-weight:700;color:var(--text);}
+.ranking-score{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;font-size:20px;color:var(--amber3);}
+.ranking-date{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);margin-left:6px;}
+.ranking-del{font-size:11px;color:var(--text3);background:none;border:none;cursor:pointer;padding:4px 8px;margin-top:12px;font-family:'Share Tech Mono',monospace;letter-spacing:0.08em;transition:color 0.15s;}
+.ranking-del:hover{color:#ef4444;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);color:var(--amber3);font-family:'Share Tech Mono',monospace;font-size:12px;padding:10px 20px;border-radius:6px;border:1px solid var(--amber2);z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.portal-fixed-btn{position:fixed;bottom:20px;left:20px;z-index:9999;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:rgba(7,16,10,0.92);color:var(--green3);font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:0.08em;border-radius:4px;border:1px solid rgba(22,163,74,0.35);text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,0.5);transition:all 0.15s;white-space:nowrap;}
+.portal-fixed-btn:hover{background:rgba(7,16,10,0.98);border-color:rgba(34,197,94,0.7);transform:translateY(-1px);}
+@media(max-width:480px){.genres-grid{grid-template-columns:1fr 1fr;}.result-actions{flex-direction:column;}.portal-fixed-btn{bottom:14px;left:14px;padding:8px 14px;font-size:11px;}}
+</style>
+</head>
+<body>
+<div id="screen-top" class="screen active">
+  <div class="top-hero">
+    <div class="top-eyebrow">Tommy's Quiz Dojo</div>
+    <h1 class="top-title">プロ野球<span>クイズ</span>道場</h1>
+    <p class="top-sub">歴史・名選手・球団・ルール・メジャーまで幅広く学ぼう！</p>
+    <div class="top-rule">📋 制限時間：<strong>120秒</strong> ／ 各ジャンル<strong>10問</strong>ランダム出題<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒のペナルティ<br>🏆 残り時間がそのままボーナス点に加算！<br>【4択】と【○×】がランダムにミックスされます</div>
+  </div>
+  <div class="genres-wrap">
+    <div class="genres-label">// ジャンルを選んでスタート</div>
+    <div class="genres-hint">👆 カードをクリックするとすぐに始められます</div>
+    <div class="genres-grid" id="genres-grid"></div>
+    <div class="ranking-btn-wrap"><button class="ranking-btn" onclick="showRanking()">🏆 スコアランキングを見る</button></div>
+  </div>
+</div>
+<div id="screen-intro" class="screen">
+  <div class="intro-box">
+    <span class="intro-icon" id="intro-icon"></span>
+    <div class="intro-name" id="intro-name"></div>
+    <div class="intro-desc" id="intro-desc"></div>
+    <div class="intro-rule">制限時間：<strong>120秒</strong> ／ 10問ランダム出題（4択＋○×ミックス）<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒<br>🏆 残り時間がそのままボーナス点に加算</div>
+    <div class="name-label">// Your Name（ランキングに表示）</div>
+    <input class="name-input" id="name-input" type="text" maxlength="20" placeholder="プレーヤー名（任意）">
+    <button class="start-btn" onclick="startGame()">スタート ▶</button>
+    <button class="back-link" onclick="showScreen('screen-top')">← 戻る</button>
+  </div>
+</div>
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-qnum" id="quiz-qnum">Q1 / 10</div>
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div></div>
+    <div class="quiz-score" id="quiz-score">0 pt</div>
+    <div class="quiz-timer-wrap"><div class="quiz-timer" id="quiz-timer">120</div><div class="quiz-timer-label">秒</div></div>
+  </div>
+  <div class="quiz-body">
+    <div class="quiz-type-badge" id="quiz-type-badge">4択</div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div id="quiz-choices"></div>
+    <div class="feedback-bar" id="feedback-bar"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">次の問題へ →</button>
+  </div>
+</div>
+<div id="screen-result" class="screen">
+  <div class="result-box">
+    <div class="result-genre" id="result-genre"></div>
+    <div class="result-score-wrap">
+      <span class="result-medal" id="result-medal">🏆</span>
+      <div class="result-score" id="result-score">0</div>
+      <div class="result-score-label">TOTAL SCORE</div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-val green" id="result-correct">0</div><div class="result-stat-label">正解数</div></div>
+        <div class="result-stat"><div class="result-stat-val" id="result-wrong">0</div><div class="result-stat-label">不正解数</div></div>
+        <div class="result-stat"><div class="result-stat-val gold" id="result-bonus">+0</div><div class="result-stat-label">時間ボーナス</div></div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="result-btn result-btn-primary" onclick="retryGame()">もう一度挑戦</button>
+      <button class="result-btn result-btn-secondary" onclick="showScreen('screen-top')">← トップへ</button>
+    </div>
+  </div>
+  <div class="wrong-section" id="wrong-section"></div>
+  <a class="portal-back" href="https://pecpec37-gift.github.io/portal/">← とみやんのゲームランド</a>
+</div>
+<div id="screen-ranking" class="screen">
+  <div class="ranking-wrap">
+    <div class="ranking-top"><div class="ranking-title">🏆 スコアランキング</div><button class="ranking-back" onclick="showScreen('screen-top')">← トップへ</button></div>
+    <div class="ranking-tabs" id="ranking-tabs"></div>
+    <div class="ranking-list" id="ranking-list"></div>
+    <div style="text-align:center;margin-top:16px;"><button class="ranking-del" onclick="deleteRanking()">🗑️ このジャンルの記録を削除</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<a class="portal-fixed-btn" href="https://pecpec37-gift.github.io/portal/">← とみやんのゲームランド</a>
+<script>
+const GENRES=[
+  {id:'history',icon:'📜',name:'歴史・記録',color:'#1d4ed8',desc:'プロ野球の歴史・名記録・初の出来事'},
+  {id:'winner', icon:'🏆',name:'優勝・伝説の試合',color:'#d97706',desc:'日本シリーズ・伝説の名勝負'},
+  {id:'player', icon:'⭐',name:'名選手・OB',color:'#16a34a',desc:'レジェンド選手・記録保持者'},
+  {id:'team',   icon:'🏟️',name:'球団・球場',color:'#7c3aed',desc:'12球団の歴史・ホームグラウンド'},
+  {id:'rule',   icon:'📋',name:'ルール・制度',color:'#dc2626',desc:'野球のルール・ドラフト・制度'},
+  {id:'major',  icon:'🌏',name:'メジャー・国際',color:'#0891b2',desc:'MLB・WBC・海外で活躍する日本人'},
+];
+const DB={
+history:[
+  {type:'4',q:'日本プロ野球が発足した年はいつか？',c:['1950年','1936年','1920年','1945年'],a:1},
+  {type:'ox',q:'読売ジャイアンツは日本プロ野球最初のチームの一つだ。',a:true},
+  {type:'4',q:'プロ野球のシーズン最多本塁打記録（NPB）は誰が持つか？',c:['松井秀喜','清原和博','王貞治','長嶋茂雄'],a:2},
+  {type:'ox',q:'王貞治はシーズン55本塁打の日本記録を保持している。',a:true},
+  {type:'4',q:'プロ野球通算最多本塁打記録（NPB）は何本か？',c:['800本','700本','868本','756本'],a:2},
+  {type:'ox',q:'川上哲治は「打撃の神様」と呼ばれた。',a:true},
+  {type:'4',q:'「ON砲」とは誰と誰のことか？',c:['大杉勝男と野村克也','王貞治と長嶋茂雄','小笠原道大と中田翔','荻野貴司と西川遥輝'],a:1},
+  {type:'ox',q:'プロ野球では1リーグ制だった時代がある。',a:true},
+  {type:'4',q:'プロ野球のシーズン最多勝利数記録を持つ投手は誰か？',c:['江夏豊','金田正一','稲尾和久','村山実'],a:2},
+  {type:'ox',q:'金田正一は通算400勝以上を達成した唯一の投手だ。',a:true},
+  {type:'4',q:'「江夏の21球」として知られる試合は何の試合か？',c:['1979年日本シリーズ第7戦','1973年日本シリーズ','1980年リーグ最終戦','1965年オールスターゲーム'],a:0},
+  {type:'ox',q:'野村克也は選手・監督として活躍した「野球の頭脳派」として有名だ。',a:true},
+  {type:'4',q:'プロ野球で「完全試合」を達成した投手の数はNPBで何人いるか？',c:['10人','3人','15人以上','5人'],a:2},
+  {type:'ox',q:'「巨人V9」とは読売ジャイアンツが9年連続日本一を達成したことを指す。',a:true},
+  {type:'4',q:'福岡ソフトバンクホークスの前身として最も古い球団名はどれか？',c:['南海ホークス','福岡ライオンズ','西鉄ライオンズ','ダイエーホークス'],a:0},
+  {type:'ox',q:'阪急ブレーブスは現在のオリックス・バファローズの前身の一つだ。',a:true},
+  {type:'4',q:'日本プロ野球でホームランを最も多く打った外国人選手として有名なのは誰か？',c:['ラルフ・ブライアント','ハーパー','バレンティン','ランディ・バース'],a:2},
+  {type:'ox',q:'バレンティンが2013年に樹立したシーズン60本塁打はNPB新記録だ。',a:true},
+  {type:'4',q:'「江川事件」として知られる出来事は何年に起きたか？',c:['1978年','1980年','1975年','1972年'],a:0},
+  {type:'ox',q:'張本勲は通算3085安打のNPB記録を保持している。',a:true},
+  {type:'4',q:'1リーグから2リーグに分裂したのは何年か？',c:['1955年','1952年','1948年','1950年'],a:3},
+  {type:'ox',q:'三原脩は複数の球団で監督として優勝を経験した名将だ。',a:true},
+  {type:'4',q:'プロ野球で代打の切り札として有名な八木裕が在籍した球団はどこか？',c:['中日ドラゴンズ','読売ジャイアンツ','阪神タイガース','オリックス'],a:2},
+  {type:'ox',q:'プロ野球の公式戦は1シーズン143試合制で行われる（近年）。',a:true},
+  {type:'4',q:'1950年にセ・リーグで最初に優勝したのはどの球団か？',c:['大阪タイガース','中日ドラゴンズ','読売ジャイアンツ','松竹ロビンス'],a:3},
+  {type:'ox',q:'プロ野球のドラフト制度は1965年に導入された。',a:true},
+  {type:'4',q:'長嶋茂雄が現役を引退した球団はどこか？',c:['大洋ホエールズ','阪神タイガース','読売ジャイアンツ','中日ドラゴンズ'],a:2},
+  {type:'ox',q:'「ミスタータイガース」と呼ばれた藤村富美男は1940〜1950年代に活躍した。',a:true},
+  {type:'4',q:'プロ野球で最初に本塁打200本を達成した選手は誰か？',c:['中西太','藤村富美男','小鶴誠','川上哲治'],a:2},
+  {type:'ox',q:'日本プロ野球は毎年オールスターゲーム（球宴）を開催している。',a:true},
+],
+winner:[
+  {type:'4',q:'読売ジャイアンツが最も多く日本シリーズを制覇した回数は何回か？',c:['15回','22回','18回','10回'],a:1},
+  {type:'ox',q:'日本シリーズで最多優勝回数を誇るのは読売ジャイアンツだ。',a:true},
+  {type:'4',q:'2023年の日本シリーズを制覇したのはどの球団か？',c:['福岡ソフトバンクホークス','読売ジャイアンツ','阪神タイガース','オリックス・バファローズ'],a:2},
+  {type:'ox',q:'2023年の日本シリーズは阪神タイガース対オリックス・バファローズで行われた。',a:true},
+  {type:'4',q:'「10.19」として語り継がれる試合は何年の出来事か？',c:['1985年','1990年','1992年','1988年'],a:3},
+  {type:'ox',q:'「10.19」はロッテオリオンズ対近鉄バファローズのダブルヘッダーで近鉄が優勝をかけた試合だ。',a:true},
+  {type:'4',q:'1985年の阪神日本一の際のバックスクリーン3連発はどのチームの投手から打たれたか？',c:['広島東洋カープ','中日ドラゴンズ','読売ジャイアンツ','ヤクルトスワローズ'],a:2},
+  {type:'ox',q:'福岡ソフトバンクホークスは2017〜2020年に日本シリーズで4連覇を達成した。',a:true},
+  {type:'4',q:'2022年の日本シリーズを制覇したのはどの球団か？',c:['福岡ソフトバンクホークス','東京ヤクルトスワローズ','読売ジャイアンツ','オリックス・バファローズ'],a:3},
+  {type:'ox',q:'広島東洋カープは2016年〜2018年にセ・リーグ3連覇を達成した。',a:true},
+  {type:'4',q:'「メークドラマ」という言葉が生まれた1996年に逆転優勝したのはどの球団か？',c:['阪神タイガース','横浜ベイスターズ','中日ドラゴンズ','読売ジャイアンツ'],a:3},
+  {type:'ox',q:'1998年に横浜ベイスターズは38年ぶりに日本一になった。',a:true},
+  {type:'4',q:'西鉄ライオンズが日本シリーズで3連覇を達成したのはいつか？',c:['1956〜1958年','1965〜1967年','1960〜1962年','1950〜1952年'],a:0},
+  {type:'ox',q:'稲尾和久は1958年日本シリーズで4連投を含む大活躍で「神様、仏様、稲尾様」と称された。',a:true},
+  {type:'4',q:'「10.8決戦」として有名な試合は1994年にどの2チームが戦ったか？',c:['西武vs福岡ダイエー','広島vsヤクルト','読売ジャイアンツvs中日ドラゴンズ','阪神タイガースvs読売ジャイアンツ'],a:2},
+  {type:'ox',q:'東京ヤクルトスワローズが2021年の日本シリーズで制覇した相手はオリックス・バファローズだ。',a:true},
+  {type:'4',q:'「がんばろうKOBE」をスローガンにオリックス・ブルーウェーブが優勝したのは何年か？',c:['1995年','1996年','1994年','1997年'],a:0},
+  {type:'ox',q:'埼玉西武ライオンズは1980年代後半から1990年代にかけて黄金時代を築いた。',a:true},
+  {type:'4',q:'2021年のセ・リーグを制覇した球団はどこか？',c:['東京ヤクルトスワローズ','阪神タイガース','横浜DeNAベイスターズ','読売ジャイアンツ'],a:0},
+  {type:'ox',q:'クライマックスシリーズ（CS）は2007年に導入された。',a:true},
+  {type:'4',q:'読売ジャイアンツがV9を達成した最初の年はいつか？',c:['1960年','1970年','1963年','1965年'],a:3},
+  {type:'ox',q:'北海道日本ハムファイターズは2006年の日本シリーズで中日ドラゴンズを破り日本一になった。',a:true},
+  {type:'4',q:'2022年にオリックス・バファローズが日本シリーズで破った相手はどこか？',c:['読売ジャイアンツ','阪神タイガース','東京ヤクルトスワローズ','福岡ソフトバンクホークス'],a:2},
+  {type:'ox',q:'クライマックスシリーズは1位と2位・3位がトーナメントを行いリーグ代表を決める制度だ。',a:true},
+  {type:'4',q:'2000年の日本シリーズで読売ジャイアンツが対戦した相手はどこか？',c:['近鉄バファローズ','千葉ロッテマリーンズ','オリックス・ブルーウェーブ','福岡ダイエーホークス'],a:3},
+],
+player:[
+  {type:'4',q:'王貞治の通算本塁打数はいくつか？',c:['756本','900本','868本','800本'],a:2},
+  {type:'ox',q:'長嶋茂雄は「ミスタープロ野球」と呼ばれる。',a:true},
+  {type:'4',q:'イチローがNPBで在籍したのはどの球団か？',c:['近鉄バファローズ','阪神タイガース','オリックス・ブルーウェーブ（当時）','福岡ダイエーホークス'],a:2},
+  {type:'ox',q:'松井秀喜はNYヤンキースでワールドシリーズMVPを獲得した。',a:true},
+  {type:'4',q:'「松坂世代」1980年生まれの選手に含まれないのは誰か？',c:['杉内俊哉','藤川球児','田中将大','村田修一'],a:2},
+  {type:'ox',q:'野村克也は選手として2000本安打以上を達成した。',a:true},
+  {type:'4',q:'松坂大輔が最初に在籍したプロ球団はどこか？',c:['福岡ダイエーホークス','阪神タイガース','読売ジャイアンツ','埼玉西武ライオンズ'],a:3},
+  {type:'ox',q:'金本知憲は連続試合フルイニング出場世界記録を樹立した。',a:true},
+  {type:'4',q:'三浦大輔が現役時代在籍した球団はどこか？',c:['広島東洋カープ','中日ドラゴンズ','阪神タイガース','横浜DeNAベイスターズ（横浜ベイスターズ）'],a:3},
+  {type:'ox',q:'イチローはMLBで10年連続200安打を達成した。',a:true},
+  {type:'4',q:'衣笠祥雄が「鉄人」として活躍した球団はどこか？',c:['読売ジャイアンツ','中日ドラゴンズ','阪神タイガース','広島東洋カープ'],a:3},
+  {type:'ox',q:'衣笠祥雄は連続試合出場の世界記録を当時樹立した。',a:true},
+  {type:'4',q:'「ミスターホークス」として福岡ダイエー・ソフトバンク時代に活躍した選手は誰か？',c:['工藤公康','松中信彦','城島健司','秋山幸二'],a:1},
+  {type:'ox',q:'田中将大は楽天イーグルスで2013年シーズン24勝0敗の成績を残した。',a:true},
+  {type:'4',q:'大谷翔平が在籍したNPB球団はどこか？',c:['北海道日本ハムファイターズ','埼玉西武ライオンズ','東北楽天ゴールデンイーグルス','千葉ロッテマリーンズ'],a:0},
+  {type:'ox',q:'古田敦也は選手兼任監督としてヤクルトスワローズを指揮した。',a:true},
+  {type:'4',q:'山本昌が在籍し続けた球団はどこか？',c:['中日ドラゴンズ','横浜ベイスターズ','読売ジャイアンツ','ヤクルトスワローズ'],a:0},
+  {type:'ox',q:'清原和博とPL学園出身の桑田真澄はプロ野球でもチームメイトだったことがある。',a:true},
+  {type:'4',q:'稲尾和久がプロ野球での現役時代に達成した通算勝利数はどれか？',c:['220勝','300勝','250勝','276勝'],a:3},
+  {type:'ox',q:'高橋慶彦は広島東洋カープで33試合連続安打のNPB記録を樹立した。',a:true},
+  {type:'4',q:'「ゴジラ」松井秀喜が2003年にMLBに移籍した球団はどこか？',c:['ニューヨーク・ヤンキース','ロサンゼルス・ドジャース','シアトル・マリナーズ','ボストン・レッドソックス'],a:0},
+  {type:'ox',q:'福留孝介はシカゴ・カブスなどMLBでも活躍した。',a:true},
+  {type:'4',q:'「スーパーカートリオ」の1980年代西武に含まれないのは誰か？',c:['平野謙','辻発彦','清原和博','西川遥輝'],a:2},
+  {type:'ox',q:'山本昌は50歳を超えてもNPBの登板を果たした。',a:true},
+  {type:'4',q:'和田豊の現役時代のポジションはどこか？',c:['二塁手','外野手','三塁手','遊撃手'],a:0},
+  {type:'ox',q:'江夏豊はオールスターゲームで9者連続三振を達成した。',a:true},
+  {type:'4',q:'NPBで通算最多安打記録を保持する選手は誰か？',c:['長嶋茂雄','川上哲治','王貞治','張本勲'],a:3},
+  {type:'ox',q:'野茂英雄は近鉄バファローズからMLBに移籍した。',a:true},
+  {type:'4',q:'落合博満が「三冠王」を最初に達成した球団はどこか？',c:['埼玉西武ライオンズ','ロッテオリオンズ','読売ジャイアンツ','中日ドラゴンズ'],a:1},
+  {type:'ox',q:'落合博満は日本プロ野球史上唯一3度の三冠王を達成した選手だ。',a:true},
+],
+team:[
+  {type:'4',q:'読売ジャイアンツのホームグラウンドはどこか？',c:['東京ドーム','横浜スタジアム','明治神宮野球場','甲子園球場'],a:0},
+  {type:'ox',q:'阪神タイガースのホームグラウンドは阪神甲子園球場だ。',a:true},
+  {type:'4',q:'北海道日本ハムファイターズの新本拠地エスコンフィールドHOKKAIDOがある都市はどこか？',c:['函館市','旭川市','札幌市','北広島市'],a:3},
+  {type:'ox',q:'東北楽天ゴールデンイーグルスは2005年に創設された球団だ。',a:true},
+  {type:'4',q:'千葉ロッテマリーンズの本拠地はどこか？',c:['宮城スタジアム','千葉ドーム','ZOZOマリンスタジアム','東京ドーム'],a:2},
+  {type:'ox',q:'広島東洋カープのMAZDA Zoom-Zoomスタジアムは天然芝のグラウンドを持つ。',a:true},
+  {type:'4',q:'埼玉西武ライオンズの本拠地はどこか？',c:['埼玉スタジアム','ベルーナドーム','メットライフドーム','所沢スタジアム'],a:1},
+  {type:'ox',q:'中日ドラゴンズの本拠地はバンテリンドームナゴヤだ。',a:true},
+  {type:'4',q:'オリックス・バファローズはどの2球団が合併して誕生したか？',c:['オリックス・ブルーウェーブと大阪近鉄バファローズ','ダイエーとオリックス','阪急ブレーブスと南海ホークス','近鉄と阪神'],a:0},
+  {type:'ox',q:'東京ヤクルトスワローズの本拠地は明治神宮野球場だ。',a:true},
+  {type:'4',q:'読売ジャイアンツ創設者として有名な人物は誰か？',c:['渡辺恒雄','正力松太郎','長嶋茂雄','王貞治'],a:1},
+  {type:'ox',q:'北海道日本ハムファイターズはかつて東京を本拠地としていた。',a:true},
+  {type:'4',q:'横浜DeNAベイスターズの前の球団名はどれか？',c:['横浜ベイスターズ','横浜フライヤーズ','横浜大洋ホエールズ','どちらも合っている'],a:3},
+  {type:'ox',q:'福岡ソフトバンクホークスはPayPayドームを本拠地としている。',a:true},
+  {type:'4',q:'広島東洋カープが「市民球団」と呼ばれる理由はどれか？',c:['市民の支援・株主によって支えられてきた歴史があるため','選手全員が広島出身のため','本拠地が市民公園内にあるため','広島市が全額出資しているため'],a:0},
+  {type:'ox',q:'東北楽天ゴールデンイーグルスは仙台を本拠地としている。',a:true},
+  {type:'4',q:'DeNAがベイスターズの経営権を取得したのは何年か？',c:['2015年','2011年','2004年','2008年'],a:1},
+  {type:'ox',q:'西武ライオンズはかつて「太平洋クラブライオンズ」「クラウンライターライオンズ」という球団名だった時代がある。',a:true},
+  {type:'4',q:'東京ドームが開場したのは何年か？',c:['1988年','1985年','1993年','1990年'],a:0},
+  {type:'ox',q:'阪神タイガースの甲子園球場は高校野球の会場としても使われる。',a:true},
+  {type:'4',q:'オリックス・バファローズの本拠地はどこか？',c:['北広島','京セラドーム大阪','エディオンスタジアム','甲子園球場'],a:1},
+  {type:'ox',q:'中日ドラゴンズのナゴヤドームは1997年に開場した。',a:true},
+  {type:'4',q:'「市民球団」広島東洋カープの現本拠地の正式名称はどれか？',c:['MAZDA Zoom-Zoomスタジアム広島','広島市民球場','マツダスタジアム','エディオンスタジアム広島'],a:0},
+  {type:'ox',q:'横浜DeNAベイスターズの本拠地は横浜スタジアム（ハマスタ）だ。',a:true},
+  {type:'4',q:'福岡ソフトバンクホークスの前身として最も古い球団名はどれか？',c:['南海ホークス','西鉄ライオンズ','阪神タイガース','ダイエーホークス'],a:0},
+],
+rule:[
+  {type:'4',q:'プロ野球のDH（指名打者）制度はどのリーグで採用されているか？',c:['セントラルリーグのみ','両リーグ共通','パシフィックリーグのみ（通常時）','日本シリーズのみ'],a:2},
+  {type:'ox',q:'プロ野球ではビデオ判定（リクエスト）制度が導入されている。',a:true},
+  {type:'4',q:'プロ野球の「コリジョンルール」とは何か？',c:['アウトの判定に関するルール','外野手の守備位置に関するルール','捕手がベースをブロックすることを禁止するルール','走者がベースを回る際のルール'],a:2},
+  {type:'ox',q:'プロ野球では外国人選手の一軍登録に上限がある。',a:true},
+  {type:'4',q:'ドラフト会議で「競合」とはどういう意味か？',c:['複数球団が同じ選手を1位指名し抽選になること','外国人選手を指名すること','球団が指名権を交換すること','選手が指名を拒否すること'],a:0},
+  {type:'ox',q:'「ボーク」とは投手の不正投球動作に対するペナルティで走者は1つ進塁できる。',a:true},
+  {type:'4',q:'「インフィールドフライ」が宣告される条件はどれか？',c:['ノーアウトまたは1アウトで一・二塁または満塁の際に内野手が捕れるフライ','外野手が内野に入ってきたときのフライ','2ストライク後のフライ','どんな状況でも内野のフライ'],a:0},
+  {type:'ox',q:'プロ野球の試合は延長12回で打ち切りになる場合がある。',a:true},
+  {type:'4',q:'プロ野球で「完封勝利」とはどういう意味か？',c:['先発投手が相手を無得点に抑えて完投すること','9回を投げ切ること','3点以内で勝つこと','エラーなしで勝つこと'],a:0},
+  {type:'ox',q:'プロ野球の「セーブ」とはリード時に登板し試合を締めくくった救援投手に記録される。',a:true},
+  {type:'4',q:'「サイクルヒット」とはどういう意味か？',c:['4打席連続四球を選ぶこと','1試合で単打・二塁打・三塁打・本塁打を全て打つこと','1試合4本塁打を打つこと','全打席で安打を打つこと'],a:1},
+  {type:'ox',q:'プロ野球では監督が審判に対して抗議することができる。',a:true},
+  {type:'4',q:'プロ野球においてFA権を取得するには通常何年の在籍が必要か？',c:['10年一律','3年','5年','国内FA：8年・海外FA：9年（一軍登録日数基準）'],a:3},
+  {type:'ox',q:'プロ野球の「育成選手」は一軍公式戦に出場するには支配下登録が必要だ。',a:true},
+  {type:'4',q:'「グランドスラム」とは野球でどういう意味か？',c:['逆転ホームラン','4打席連続本塁打','サヨナラホームラン','満塁ホームラン'],a:3},
+  {type:'ox',q:'プロ野球の公式戦には引き分けが存在する。',a:true},
+  {type:'4',q:'「ノーヒットノーラン」と「完全試合」の違いはどれか？',c:['完全試合は四球・エラーも含めて走者を一人も出さないこと','完全試合は9イニングで終わること','ノーヒットノーランは完封すること','両者は同じ意味'],a:0},
+  {type:'ox',q:'「ホールド」とは先発でも抑えでもない救援投手がリードを保って次の投手に引き継いだ記録だ。',a:true},
+  {type:'4',q:'プロ野球で指名打者（DH）はどこを守るか？',c:['一塁','二塁','守備につかない','指定された外野'],a:2},
+  {type:'ox',q:'プロ野球の「フォースアウト」とは塁上の走者が次の塁に進まなければならない状況でのアウトだ。',a:true},
+  {type:'4',q:'「ウエーバー」制度とはどんな制度か？',c:['自由契約選手の再獲得制度','トレードを仲介する制度','放出選手を他球団が優先順位に従って獲得できる制度','外国人選手の獲得制度'],a:2},
+  {type:'ox',q:'プロ野球では投球制限（球数制限）のルールが近年強化されている。',a:true},
+  {type:'4',q:'「交流戦」とはプロ野球でどういう試合か？',c:['オープン戦の別名','セ・リーグとパ・リーグの球団が対戦する試合','外国人リーグとの対戦','クライマックスシリーズの別名'],a:1},
+  {type:'ox',q:'プロ野球のリクエスト（ビデオ判定申請）は各チーム1試合に複数回使用できる。',a:true},
+  {type:'4',q:'「代打」として打席に立った選手が次の回から守備につくことはできるか？',c:['できる（その後の守備は通常通り）','延長戦のみできる','監督の承認があればできる','できない（打ち終わったら交代確定）'],a:0},
+],
+major:[
+  {type:'4',q:'イチローがMLBで達成した通算安打数はいくつか？',c:['2800本','3089本','3000本','2500本'],a:1},
+  {type:'ox',q:'大谷翔平は投打の二刀流でMLBのMVPを受賞したことがある。',a:true},
+  {type:'4',q:'野茂英雄がMLBで最初に所属した球団はどこか？',c:['ボストン・レッドソックス','ロサンゼルス・ドジャース','ニューヨーク・メッツ','シカゴ・カブス'],a:1},
+  {type:'ox',q:'野茂英雄はMLBでノーヒットノーランを達成したことがある。',a:true},
+  {type:'4',q:'WBCで日本が優勝した回数はいくつか？',c:['3回','1回','2回','4回'],a:0},
+  {type:'ox',q:'2023年のWBCで日本代表は優勝した。',a:true},
+  {type:'4',q:'2023年WBCの決勝で日本が対戦した相手はどの国か？',c:['アメリカ合衆国','キューバ','プエルトリコ','ドミニカ共和国'],a:0},
+  {type:'ox',q:'大谷翔平はロサンゼルス・エンゼルスに移籍する前に北海道日本ハムファイターズに在籍していた。',a:true},
+  {type:'4',q:'田中将大がMLBで在籍したのはどの球団か？',c:['シカゴ・カブス','ロサンゼルス・ドジャース','ニューヨーク・ヤンキース','ボストン・レッドソックス'],a:2},
+  {type:'ox',q:'松坂大輔はMLBのボストン・レッドソックスでワールドシリーズを制覇した。',a:true},
+  {type:'4',q:'ダルビッシュ有が2024年時点で在籍するMLB球団はどこか？',c:['テキサス・レンジャーズ','サンディエゴ・パドレス','シカゴ・カブス','ロサンゼルス・ドジャース'],a:1},
+  {type:'ox',q:'前田健太はロサンゼルス・ドジャースに在籍した経験がある。',a:true},
+  {type:'4',q:'2021年に大谷翔平がALMVPを受賞した際の本塁打数は？',c:['38本塁打','52本塁打','30本塁打','46本塁打'],a:3},
+  {type:'ox',q:'上原浩治はMLBでワールドシリーズを制覇したことがある。',a:true},
+  {type:'4',q:'野茂英雄がMLBで達成した記録として正しいのはどれか？',c:['サイ・ヤング賞受賞','通算200勝達成','最多勝のみ','ノーヒットノーラン2回達成'],a:3},
+  {type:'ox',q:'2009年のWBCで日本代表の監督は原辰徳だった。',a:true},
+  {type:'4',q:'大谷翔平が2023年シーズン後に移籍した球団はどこか？',c:['ニューヨーク・ヤンキース','ロサンゼルス・ドジャース','シカゴ・カブス','ボストン・レッドソックス'],a:1},
+  {type:'ox',q:'鈴木誠也はシカゴ・カブスに在籍している。',a:true},
+  {type:'4',q:'WBCが初めて開催されたのは何年か？',c:['2006年','2003年','2009年','2013年'],a:0},
+  {type:'ox',q:'MLB「サイ・ヤング賞」は各リーグの最優秀投手に贈られる賞だ。',a:true},
+  {type:'4',q:'山本由伸が2024年シーズンに移籍したMLB球団はどこか？',c:['シカゴ・カブス','ボストン・レッドソックス','ロサンゼルス・ドジャース','ニューヨーク・ヤンキース'],a:2},
+  {type:'ox',q:'MLBの指名打者（DH）制度は2022年からナ・リーグにも導入された。',a:true},
+  {type:'4',q:'2023年WBCで大谷翔平が決勝で最後に三振を取った選手は誰か？',c:['ポール・ゴールドシュミット','ジェフ・マクニール','マイク・トラウト','ターナー'],a:2},
+  {type:'ox',q:'菊池雄星はMLBのトロント・ブルージェイズに在籍した経験がある。',a:true},
+  {type:'4',q:'MLBで日本人投手として最多勝を達成した野茂英雄の出身NPB球団はどこか？',c:['読売ジャイアンツ','大阪近鉄バファローズ','福岡ダイエーホークス','阪神タイガース'],a:1},
+],
+};
+
+let currentGenre=null,questions=[],qIndex=0,score=0,correctCount=0,wrongCount=0;
+let timeLeft=120,timer=null,answered=false,wrongAnswers=[],playerName='';
+let currentRankingGenre=null;
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function showToast(msg,d=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d);}
+
+function buildGenreCards(){
+  const grid=document.getElementById('genres-grid');
+  grid.innerHTML=GENRES.map(g=>`<div class="genre-card" onclick="selectGenre('${g.id}')"><div class="genre-accent" style="background:${g.color};"></div><span class="genre-icon">${g.icon}</span><div class="genre-name">${g.name}</div><div class="genre-desc">${g.desc}</div><div class="genre-count">全${DB[g.id].length}問収録 ／ 10問ランダム出題</div><span class="genre-start">▶ START</span></div>`).join('');
+}
+
+function selectGenre(id){
+  currentGenre=GENRES.find(g=>g.id===id);
+  document.getElementById('intro-icon').textContent=currentGenre.icon;
+  document.getElementById('intro-name').textContent=currentGenre.name;
+  document.getElementById('intro-desc').textContent=currentGenre.desc;
+  if(window.TomyStamp){const saved=TomyStamp.getPlayer();const inp=document.getElementById('name-input');if(saved&&!inp.value)inp.value=saved;}
+  showScreen('screen-intro');
+}
+
+function startGame(){
+  playerName=document.getElementById('name-input').value.trim()||'ゲスト';
+  if(window.TomyStamp&&playerName!=='ゲスト')TomyStamp.setPlayer(playerName);
+  questions=shuffle(DB[currentGenre.id]).slice(0,10);
+  qIndex=0;score=0;correctCount=0;wrongCount=0;wrongAnswers=[];
+  showScreen('screen-quiz');showQuestion();startTimer();
+}
+function retryGame(){showScreen('screen-intro');}
+function startTimer(){clearInterval(timer);timeLeft=120;updateTimerDisplay();timer=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(timer);endGame();}},1000);}
+function updateTimerDisplay(){const el=document.getElementById('quiz-timer');el.textContent=timeLeft;el.className='quiz-timer'+(timeLeft<=10?' danger':'');}
+
+function showQuestion(){
+  const q=questions[qIndex];answered=false;
+  document.getElementById('quiz-qnum').textContent=`Q${qIndex+1} / 10`;
+  document.getElementById('quiz-progress-fill').style.width=`${(qIndex/10)*100}%`;
+  document.getElementById('quiz-score').textContent=`${score} pt`;
+  document.getElementById('feedback-bar').className='feedback-bar';
+  document.getElementById('feedback-bar').textContent='';
+  document.getElementById('next-btn').className='next-btn';
+  if(q.type==='4'){
+    document.getElementById('quiz-type-badge').textContent='4択';
+    document.getElementById('quiz-type-badge').className='quiz-type-badge type-4';
+    document.getElementById('quiz-q').textContent=q.q;
+    const lb=['A','B','C','D'];
+    document.getElementById('quiz-choices').innerHTML=q.c.map((c,i)=>`<button class="choice-btn" onclick="answer4(${i})"><span class="choice-label">${lb[i]}</span>${c}</button>`).join('');
+  }else{
+    document.getElementById('quiz-type-badge').textContent='○×';
+    document.getElementById('quiz-type-badge').className='quiz-type-badge type-ox';
+    document.getElementById('quiz-q').textContent=q.q;
+    document.getElementById('quiz-choices').innerHTML=`<div class="ox-choices"><button class="ox-btn" onclick="answerOX(true)">⭕<span>正しい</span></button><button class="ox-btn" onclick="answerOX(false)">❌<span>誤り</span></button></div>`;
+  }
+}
+
+function answer4(idx){if(answered)return;answered=true;const q=questions[qIndex];const btns=document.querySelectorAll('.choice-btn');btns.forEach(b=>b.disabled=true);btns[q.a].classList.add('correct');if(idx!==q.a)btns[idx].classList.add('wrong');processAnswer(idx===q.a,q.c[q.a],q.q);}
+function answerOX(val){if(answered)return;answered=true;const q=questions[qIndex];const btns=document.querySelectorAll('.ox-btn');btns.forEach(b=>b.disabled=true);btns[q.a?0:1].classList.add('correct');if(val!==q.a)btns[val?0:1].classList.add('wrong');processAnswer(val===q.a,q.a?'○（正しい）':'×（誤り）',q.q);}
+
+function processAnswer(isCorrect,correctAns,qText){
+  const fb=document.getElementById('feedback-bar');
+  if(isCorrect){score+=10;correctCount++;timeLeft=Math.min(timeLeft+5,999);fb.textContent='✅ 正解！ ＋5秒';fb.className='feedback-bar ok show';}
+  else{wrongCount++;timeLeft=Math.max(timeLeft-5,0);fb.textContent=`❌ 正解は「${correctAns}」（−5秒）`;fb.className='feedback-bar ng show';wrongAnswers.push({q:qText,a:correctAns});}
+  updateTimerDisplay();document.getElementById('next-btn').className='next-btn show';
+}
+
+function nextQuestion(){qIndex++;if(qIndex>=10){clearInterval(timer);endGame();}else{showQuestion();}}
+
+function endGame(){
+  clearInterval(timer);
+  const bonus=Math.max(timeLeft,0),total=score+bonus;
+  const medal=correctCount>=9?'🥇':correctCount>=7?'🥈':correctCount>=5?'🥉':'😅';
+  document.getElementById('result-genre').textContent=currentGenre.icon+' '+currentGenre.name;
+  document.getElementById('result-score').textContent=total;
+  document.getElementById('result-medal').textContent=medal;
+  document.getElementById('result-correct').textContent=correctCount;
+  document.getElementById('result-wrong').textContent=wrongCount;
+  document.getElementById('result-bonus').textContent='+'+bonus;
+  const ws=document.getElementById('wrong-section');
+  if(wrongAnswers.length>0){ws.innerHTML=`<div class="wrong-label">// ❌ 間違えた問題（${wrongAnswers.length}問）</div>`+wrongAnswers.map((w,i)=>`<div class="wrong-item"><div class="wrong-item-num">問${i+1}</div><div class="wrong-item-q">${w.q}</div><div class="wrong-item-ans"><span class="wrong-item-ans-label">正解</span><span class="wrong-item-ans-text">${w.a}</span></div></div>`).join('');}
+  else{ws.innerHTML='<div style="text-align:center;padding:20px;font-family:\'Share Tech Mono\',monospace;font-size:12px;color:var(--amber3);">🎉 全問正解！</div>';}
+  saveRanking(currentGenre.id,playerName,total,correctCount);
+  if(window.TomyStamp&&playerName!=='ゲスト'){TomyStamp.send('baseball-quiz',currentGenre.name,correctCount).then(r=>{if(r.ok)showToast('⭐ スタンプ獲得！ランキングに反映されます');});}
+  showScreen('screen-result');
+}
+
+const LS_KEY='baseball_quiz_ranking';
+function saveRanking(gId,name,sc,correct){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(!data[gId])data[gId]=[];data[gId].push({name,score:sc,correct,date:new Date().toLocaleDateString('ja-JP')});data[gId].sort((a,b)=>b.score-a.score);data[gId]=data[gId].slice(0,20);localStorage.setItem(LS_KEY,JSON.stringify(data));}
+
+function showRanking(){const tabs=document.getElementById('ranking-tabs');tabs.innerHTML=GENRES.map(g=>`<button class="ranking-tab" onclick="switchRankingTab('${g.id}',this)">${g.icon} ${g.name}</button>`).join('');showScreen('screen-ranking');switchRankingTab(GENRES[0].id,tabs.querySelector('.ranking-tab'));}
+function switchRankingTab(id,btn){document.querySelectorAll('.ranking-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');currentRankingGenre=id;renderRanking(id);}
+function renderRanking(id){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');const rows=data[id]||[];const list=document.getElementById('ranking-list');if(!rows.length){list.innerHTML='<div class="ranking-empty">// まだ記録がありません</div>';return;}list.innerHTML=rows.map((r,i)=>{const pos=i+1,pc=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';const rc=pos===1?'top1':pos===2?'top2':pos===3?'top3':'';return `<div class="ranking-row ${rc}"><span class="ranking-pos ${pc}">${pos}</span><span class="ranking-name">${r.name}</span><span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);">${r.correct}/10</span><span class="ranking-score">${r.score}</span><span class="ranking-date">${r.date}</span></div>`;}).join('');}
+function deleteRanking(){if(!currentRankingGenre)return;if(!confirm(`「${GENRES.find(g=>g.id===currentRankingGenre)?.name}」の記録を削除しますか？`))return;const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');delete data[currentRankingGenre];localStorage.setItem(LS_KEY,JSON.stringify(data));renderRanking(currentRankingGenre);}
+
+buildGenreCards();
+</script>
+</body>
+</html>
