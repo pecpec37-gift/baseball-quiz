@@ -40,6 +40,11 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .genre-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:0.1em;}
 .genre-start{position:absolute;top:14px;right:14px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--green2);opacity:0;transition:opacity 0.15s;}
 .genre-card:hover .genre-start{opacity:1;}
+.omakase-wrap{margin-bottom:24px;}
+.omakase-card{background:linear-gradient(135deg,rgba(217,119,6,0.14),rgba(18,32,22,0.9));border-color:rgba(245,158,11,0.45);}
+.omakase-card .genre-name{color:var(--amber3);}
+.omakase-card:hover{border-color:rgba(245,158,11,0.85);}
+.omakase-card .genre-start{color:var(--amber2);}
 .ranking-btn-wrap{text-align:center;padding:8px 0 36px;}
 .ranking-btn{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:0.12em;padding:10px 24px;background:none;border:1px solid var(--border);color:var(--text3);border-radius:3px;cursor:pointer;transition:all 0.15s;}
 .ranking-btn:hover{border-color:var(--amber3);color:var(--amber3);}
@@ -163,12 +168,13 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="top-eyebrow">Tommy's Quiz Dojo</div>
     <h1 class="top-title">プロ野球<span>クイズ</span>道場</h1>
     <p class="top-sub">歴史・名選手・球団・ルール・メジャーまで幅広く学ぼう！</p>
-    <div class="top-rule">📋 制限時間：<strong>120秒</strong> ／ 各ジャンル<strong>10問</strong>ランダム出題<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒のペナルティ<br>🏆 残り時間がそのままボーナス点に加算！<br>【4択】と【○×】がランダムにミックスされます</div>
+    <div class="top-rule">📋 制限時間：<strong>30秒</strong> ／ 各ジャンル<strong>10問</strong>ランダム出題<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−2秒のペナルティ<br>🏆 残り時間がそのままボーナス点に加算！<br>【4択】と【○×】がランダムにミックスされます</div>
   </div>
   <div class="genres-wrap">
     <div class="genres-label">// ジャンルを選んでスタート</div>
     <div class="genres-hint">👆 カードをクリックするとすぐに始められます</div>
     <div class="genres-grid" id="genres-grid"></div>
+    <div class="omakase-wrap" id="omakase-wrap"></div>
     <div class="ranking-btn-wrap"><button class="ranking-btn" onclick="showRanking()">🏆 スコアランキングを見る</button></div>
   </div>
 </div>
@@ -177,7 +183,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <span class="intro-icon" id="intro-icon"></span>
     <div class="intro-name" id="intro-name"></div>
     <div class="intro-desc" id="intro-desc"></div>
-    <div class="intro-rule">制限時間：<strong>120秒</strong> ／ 10問ランダム出題（4択＋○×ミックス）<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−5秒<br>🏆 残り時間がそのままボーナス点に加算</div>
+    <div class="intro-rule">制限時間：<strong>30秒</strong> ／ 10問ランダム出題（4択＋○×ミックス）<br>✅ 正解 → <strong>+10点</strong> ＋ 時間+5秒<br>❌ 不正解 → 減点なし ＋ 時間−2秒<br>🏆 残り時間がそのままボーナス点に加算</div>
     <div class="name-label">// Your Name（ランキングに表示）</div>
     <input class="name-input" id="name-input" type="text" maxlength="20" placeholder="プレーヤー名（任意）">
     <button class="start-btn" onclick="startGame()">スタート ▶</button>
@@ -189,7 +195,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
     <div class="quiz-qnum" id="quiz-qnum">Q1 / 10</div>
     <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div></div>
     <div class="quiz-score" id="quiz-score">0 pt</div>
-    <div class="quiz-timer-wrap"><div class="quiz-timer" id="quiz-timer">120</div><div class="quiz-timer-label">秒</div></div>
+    <div class="quiz-timer-wrap"><div class="quiz-timer" id="quiz-timer">30</div><div class="quiz-timer-label">秒</div></div>
   </div>
   <div class="quiz-body">
     <div class="quiz-type-badge" id="quiz-type-badge">4択</div>
@@ -239,6 +245,9 @@ const GENRES=[
   {id:'rule',   icon:'📋',name:'ルール・制度',color:'#dc2626',desc:'野球のルール・ドラフト・制度'},
   {id:'major',  icon:'🌏',name:'メジャー・国際',color:'#0891b2',desc:'MLB・WBC・海外で活躍する日本人'},
 ];
+const OMAKASE={id:'omakase',icon:'🎲',name:'お任せ出題',color:'#f59e0b',desc:'全ジャンルからランダムに10問！実力を総合チェック'};
+function allGenres(){return [...GENRES,OMAKASE];}
+function getPool(id){return id==='omakase'?Object.values(DB).flat():DB[id];}
 const DB={
 history:[
   {type:'4',q:'日本プロ野球が発足した年はいつか？',c:['1950年','1936年','1920年','1945年'],a:1},
@@ -415,7 +424,8 @@ major:[
 };
 
 let currentGenre=null,questions=[],qIndex=0,score=0,correctCount=0,wrongCount=0;
-let timeLeft=120,timer=null,answered=false,wrongAnswers=[],playerName='';
+let timeLeft=30,timer=null,answered=false,wrongAnswers=[],playerName='';
+const TIME_LIMIT=30;
 let currentRankingGenre=null;
 
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -425,10 +435,13 @@ function showToast(msg,d=2500){const t=document.getElementById('toast');t.textCo
 function buildGenreCards(){
   const grid=document.getElementById('genres-grid');
   grid.innerHTML=GENRES.map(g=>`<div class="genre-card" onclick="selectGenre('${g.id}')"><div class="genre-accent" style="background:${g.color};"></div><span class="genre-icon">${g.icon}</span><div class="genre-name">${g.name}</div><div class="genre-desc">${g.desc}</div><div class="genre-count">全${DB[g.id].length}問収録 ／ 10問ランダム出題</div><span class="genre-start">▶ START</span></div>`).join('');
+  const total=getPool('omakase').length;
+  const om=document.getElementById('omakase-wrap');
+  om.innerHTML=`<div class="genre-card omakase-card" onclick="selectGenre('omakase')"><div class="genre-accent" style="background:${OMAKASE.color};"></div><span class="genre-icon">${OMAKASE.icon}</span><div class="genre-name">${OMAKASE.name}</div><div class="genre-desc">${OMAKASE.desc}</div><div class="genre-count">全${total}問からランダム10問出題</div><span class="genre-start">▶ START</span></div>`;
 }
 
 function selectGenre(id){
-  currentGenre=GENRES.find(g=>g.id===id);
+  currentGenre=allGenres().find(g=>g.id===id);
   document.getElementById('intro-icon').textContent=currentGenre.icon;
   document.getElementById('intro-name').textContent=currentGenre.name;
   document.getElementById('intro-desc').textContent=currentGenre.desc;
@@ -439,12 +452,12 @@ function selectGenre(id){
 function startGame(){
   playerName=document.getElementById('name-input').value.trim()||'ゲスト';
   if(window.TomyStamp&&playerName!=='ゲスト')TomyStamp.setPlayer(playerName);
-  questions=shuffle(DB[currentGenre.id]).slice(0,10);
+  questions=shuffle(getPool(currentGenre.id)).slice(0,10);
   qIndex=0;score=0;correctCount=0;wrongCount=0;wrongAnswers=[];
   showScreen('screen-quiz');showQuestion();startTimer();
 }
 function retryGame(){showScreen('screen-intro');}
-function startTimer(){clearInterval(timer);timeLeft=120;updateTimerDisplay();timer=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(timer);endGame();}},1000);}
+function startTimer(){clearInterval(timer);timeLeft=TIME_LIMIT;updateTimerDisplay();timer=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(timer);endGame();}},1000);}
 function updateTimerDisplay(){const el=document.getElementById('quiz-timer');el.textContent=timeLeft;el.className='quiz-timer'+(timeLeft<=10?' danger':'');}
 
 function showQuestion(){
@@ -475,8 +488,10 @@ function answerOX(val){if(answered)return;answered=true;const q=questions[qIndex
 function processAnswer(isCorrect,correctAns,qText){
   const fb=document.getElementById('feedback-bar');
   if(isCorrect){score+=10;correctCount++;timeLeft=Math.min(timeLeft+5,999);fb.textContent='✅ 正解！ ＋5秒';fb.className='feedback-bar ok show';}
-  else{wrongCount++;timeLeft=Math.max(timeLeft-5,0);fb.textContent=`❌ 正解は「${correctAns}」（−5秒）`;fb.className='feedback-bar ng show';wrongAnswers.push({q:qText,a:correctAns});}
-  updateTimerDisplay();document.getElementById('next-btn').className='next-btn show';
+  else{wrongCount++;timeLeft=Math.max(timeLeft-2,0);fb.textContent='❌ 不正解　−2秒';fb.className='feedback-bar ng show';wrongAnswers.push({q:qText,a:correctAns});}
+  updateTimerDisplay();
+  if(timeLeft<=0){clearInterval(timer);setTimeout(endGame,900);return;}
+  document.getElementById('next-btn').className='next-btn show';
 }
 
 function nextQuestion(){qIndex++;if(qIndex>=10){clearInterval(timer);endGame();}else{showQuestion();}}
@@ -502,10 +517,10 @@ function endGame(){
 const LS_KEY='baseball_quiz_ranking';
 function saveRanking(gId,name,sc,correct){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(!data[gId])data[gId]=[];data[gId].push({name,score:sc,correct,date:new Date().toLocaleDateString('ja-JP')});data[gId].sort((a,b)=>b.score-a.score);data[gId]=data[gId].slice(0,20);localStorage.setItem(LS_KEY,JSON.stringify(data));}
 
-function showRanking(){const tabs=document.getElementById('ranking-tabs');tabs.innerHTML=GENRES.map(g=>`<button class="ranking-tab" onclick="switchRankingTab('${g.id}',this)">${g.icon} ${g.name}</button>`).join('');showScreen('screen-ranking');switchRankingTab(GENRES[0].id,tabs.querySelector('.ranking-tab'));}
+function showRanking(){const tabs=document.getElementById('ranking-tabs');tabs.innerHTML=allGenres().map(g=>`<button class="ranking-tab" onclick="switchRankingTab('${g.id}',this)">${g.icon} ${g.name}</button>`).join('');showScreen('screen-ranking');switchRankingTab(GENRES[0].id,tabs.querySelector('.ranking-tab'));}
 function switchRankingTab(id,btn){document.querySelectorAll('.ranking-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');currentRankingGenre=id;renderRanking(id);}
 function renderRanking(id){const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');const rows=data[id]||[];const list=document.getElementById('ranking-list');if(!rows.length){list.innerHTML='<div class="ranking-empty">// まだ記録がありません</div>';return;}list.innerHTML=rows.map((r,i)=>{const pos=i+1,pc=pos===1?'gold':pos===2?'silver':pos===3?'bronze':'';const rc=pos===1?'top1':pos===2?'top2':pos===3?'top3':'';return `<div class="ranking-row ${rc}"><span class="ranking-pos ${pc}">${pos}</span><span class="ranking-name">${r.name}</span><span style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text3);">${r.correct}/10</span><span class="ranking-score">${r.score}</span><span class="ranking-date">${r.date}</span></div>`;}).join('');}
-function deleteRanking(){if(!currentRankingGenre)return;if(!confirm(`「${GENRES.find(g=>g.id===currentRankingGenre)?.name}」の記録を削除しますか？`))return;const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');delete data[currentRankingGenre];localStorage.setItem(LS_KEY,JSON.stringify(data));renderRanking(currentRankingGenre);}
+function deleteRanking(){if(!currentRankingGenre)return;if(!confirm(`「${allGenres().find(g=>g.id===currentRankingGenre)?.name}」の記録を削除しますか？`))return;const data=JSON.parse(localStorage.getItem(LS_KEY)||'{}');delete data[currentRankingGenre];localStorage.setItem(LS_KEY,JSON.stringify(data));renderRanking(currentRankingGenre);}
 
 buildGenreCards();
 </script>
